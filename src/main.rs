@@ -6,9 +6,10 @@ use clap::Parser;
 use crate::cli::Cli;
 
 mod cli;
+mod manifest;
 mod module;
-mod result;
 mod replaygain;
+mod result;
 mod source;
 mod transcode;
 
