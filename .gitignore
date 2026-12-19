@@ -12,6 +12,7 @@
 !/src/main.rs
 !/src/cli.rs
 !/src/module.rs
+!/src/result.rs
 !/src/replaygain.rs
 !/src/source.rs
 !/src/transcode.rs
