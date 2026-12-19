@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 pub enum Source {
 	Copy {
 		input_file: PathBuf,
-		output_file: PathBuf,
+		output_file: Option<PathBuf>,
 	},
 	Track {
 		input_file: PathBuf,
