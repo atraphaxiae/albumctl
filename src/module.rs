@@ -22,6 +22,14 @@ pub struct RootModule {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct Module {
+	pub metadata: BTreeMap<String, Value>,
+	pub tracklist: Vec<Disc>,
+	pub contents: Contents,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Tools {
 	pub ffmpeg_path: Option<PathBuf>,
 	pub rsgain_path: Option<PathBuf>,
