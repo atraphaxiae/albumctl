@@ -23,7 +23,7 @@ pub enum Command {
 		#[arg(short, long)]
 		output_dir: PathBuf,
 
-		#[arg(short, long)]
+		#[arg(short = 'n', long)]
 		dry_run: bool,
 	},
 }
