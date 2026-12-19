@@ -7,6 +7,7 @@ use crate::cli::Cli;
 
 mod cli;
 mod module;
+mod transcode;
 
 fn main() {
 	let args = Cli::parse();
