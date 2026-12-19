@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: Copyright (C) Nile Jocson <atraphaxiae@gmail.com>
+// SPDX-License-Identifier: MPL-2.0
+
+use std::{collections::HashMap, path::PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use crate::transcode::Transcode;
+
+#[derive(Debug, Deserialize)]
+pub struct RootModule {
+	pub tools: Tools,
+	pub presets: HashMap<String, Preset>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Tools {
+	pub ffmpeg_path: Option<PathBuf>,
+	pub rsgain_path: Option<PathBuf>,
+	pub sacd_extract_path: Option<PathBuf>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Preset {
+	pub transcode: Option<Transcode>
+}
