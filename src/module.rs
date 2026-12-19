@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: Copyright (C) Nile Jocson <atraphaxiae@gmail.com>
 // SPDX-License-Identifier: MPL-2.0
 
-use std::{collections::HashMap, path::PathBuf};
+use std::{
+	collections::{BTreeMap, HashMap},
+	path::PathBuf,
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -11,6 +14,7 @@ use crate::transcode::Transcode;
 pub struct RootModule {
 	pub tools: Tools,
 	pub presets: HashMap<String, Preset>,
+	pub metadata: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -23,4 +27,11 @@ pub struct Tools {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Preset {
 	pub transcode: Option<Transcode>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Value {
+	Single(String),
+	List(Vec<String>),
 }
