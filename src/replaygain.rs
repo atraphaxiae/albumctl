@@ -9,6 +9,9 @@ pub struct Replaygain {
 	pub album_gain: bool,
 	pub target_lufs: f32,
 	pub clip_mode: ClipMode,
+
+	#[serde(default)]
+	pub extra_args: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
