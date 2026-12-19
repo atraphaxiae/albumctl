@@ -16,6 +16,7 @@ pub struct RootModule {
 	pub tools: Tools,
 	pub presets: HashMap<String, Preset>,
 	pub metadata: BTreeMap<String, Value>,
+	pub contents: Contents,
 }
 
 #[derive(Debug, Deserialize)]
