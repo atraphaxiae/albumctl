@@ -18,7 +18,7 @@ pub struct RootModule {
 	pub presets: HashMap<String, Preset>,
 
 	#[serde(default)]
-	pub metadata: BTreeMap<String, Value>,
+	pub metadata: Metadata,
 
 	#[serde(default)]
 	pub tracklist: Vec<Disc>,
@@ -29,7 +29,7 @@ pub struct RootModule {
 #[serde(deny_unknown_fields)]
 pub struct Module {
 	#[serde(default)]
-	pub metadata: BTreeMap<String, Value>,
+	pub metadata: Metadata,
 
 	#[serde(default)]
 	pub tracklist: Vec<Disc>,
@@ -62,17 +62,19 @@ pub enum Value {
 #[serde(deny_unknown_fields)]
 pub struct Disc {
 	#[serde(default)]
-	pub metadata: BTreeMap<String, Value>,
+	pub metadata: Metadata,
 
 	#[serde(default)]
 	pub tracks: Vec<Track>,
 }
 
+pub type Metadata = BTreeMap<String, Value>;
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Track {
 	#[serde(default)]
-	pub metadata: BTreeMap<String, Value>,
+	pub metadata: Metadata,
 }
 
 #[derive(Debug, Deserialize)]
