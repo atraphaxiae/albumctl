@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::{replaygain::Replaygain, source::Source, transcode::Transcode};
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct RootModule {
 	pub tools: Tools,
 	pub presets: HashMap<String, Preset>,
@@ -18,6 +19,7 @@ pub struct RootModule {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Tools {
 	pub ffmpeg_path: Option<PathBuf>,
 	pub rsgain_path: Option<PathBuf>,
@@ -25,6 +27,7 @@ pub struct Tools {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Preset {
 	pub transcode: Option<Transcode>,
 	pub replaygain: Option<Replaygain>,
