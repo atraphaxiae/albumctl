@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: Copyright (C) Nile Jocson <atraphaxiae@gmail.com>
+// SPDX-License-Identifier: MPL-2.0
+
+use std::{num::NonZeroUsize, path::PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+pub enum Source {
+	Copy {
+		input_file: PathBuf,
+		output_file: PathBuf,
+	},
+	Track {
+		input_file: PathBuf,
+		disc_number: NonZeroUsize,
+		track_number: NonZeroUsize,
+	},
+}

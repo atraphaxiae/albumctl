@@ -8,7 +8,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use crate::{replaygain::Replaygain, transcode::Transcode};
+use crate::{replaygain::Replaygain, source::Source, transcode::Transcode};
 
 #[derive(Debug, Deserialize)]
 pub struct RootModule {
@@ -35,4 +35,11 @@ pub struct Preset {
 pub enum Value {
 	Single(String),
 	List(Vec<String>),
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Contents {
+	Modules(Vec<PathBuf>),
+	Sources(Vec<Source>),
 }
