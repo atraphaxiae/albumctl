@@ -6,6 +6,7 @@ use clap::Parser;
 use crate::cli::Cli;
 
 mod cli;
+mod module;
 
 fn main() {
 	let args = Cli::parse();
