@@ -13,9 +13,14 @@ use crate::{replaygain::Replaygain, source::Source, transcode::Transcode};
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RootModule {
+	#[serde(default)]
 	pub tools: Tools,
 	pub presets: HashMap<String, Preset>,
+
+	#[serde(default)]
 	pub metadata: BTreeMap<String, Value>,
+
+	#[serde(default)]
 	pub tracklist: Vec<Disc>,
 	pub contents: Contents,
 }
@@ -23,12 +28,15 @@ pub struct RootModule {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Module {
+	#[serde(default)]
 	pub metadata: BTreeMap<String, Value>,
+
+	#[serde(default)]
 	pub tracklist: Vec<Disc>,
 	pub contents: Contents,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tools {
 	pub ffmpeg_path: Option<PathBuf>,
@@ -53,13 +61,17 @@ pub enum Value {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Disc {
+	#[serde(default)]
 	pub metadata: BTreeMap<String, Value>,
+
+	#[serde(default)]
 	pub tracks: Vec<Track>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Track {
+	#[serde(default)]
 	pub metadata: BTreeMap<String, Value>,
 }
 
