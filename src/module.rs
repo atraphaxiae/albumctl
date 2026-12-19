@@ -8,7 +8,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use crate::transcode::Transcode;
+use crate::{replaygain::Replaygain, transcode::Transcode};
 
 #[derive(Debug, Deserialize)]
 pub struct RootModule {
@@ -27,6 +27,7 @@ pub struct Tools {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Preset {
 	pub transcode: Option<Transcode>,
+	pub replaygain: Option<Replaygain>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
