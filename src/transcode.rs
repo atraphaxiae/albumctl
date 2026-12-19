@@ -10,5 +10,5 @@ pub struct Transcode {
 	pub sample_format: String,
 
 	#[serde(default)]
-	pub extra_args: Vec<String>
+	pub extra_args: Vec<String>,
 }

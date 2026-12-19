@@ -22,5 +22,5 @@ pub struct Tools {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Preset {
-	pub transcode: Option<Transcode>
+	pub transcode: Option<Transcode>,
 }

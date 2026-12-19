@@ -7,6 +7,7 @@ use crate::cli::Cli;
 
 mod cli;
 mod module;
+mod replaygain;
 mod transcode;
 
 fn main() {
