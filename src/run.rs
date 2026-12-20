@@ -19,7 +19,6 @@ pub fn run() -> Result<(), RunError> {
 			source_dir,
 			preset,
 			output_dir,
-			dry_run,
 		} => build(&source_dir, &preset, &output_dir).change_context(RunError)?,
 	}
 

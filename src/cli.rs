@@ -22,8 +22,5 @@ pub enum Command {
 
 		#[arg(short, long)]
 		output_dir: PathBuf,
-
-		#[arg(short = 'n', long)]
-		dry_run: bool,
 	},
 }
