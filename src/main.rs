@@ -3,6 +3,7 @@
 
 use crate::run::run;
 
+mod build;
 mod cli;
 mod manifest;
 mod module;
