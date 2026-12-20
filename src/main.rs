@@ -5,6 +5,7 @@ use crate::run::run;
 
 mod build;
 mod cli;
+mod load;
 mod manifest;
 mod module;
 mod replaygain;
