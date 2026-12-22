@@ -8,7 +8,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use crate::{replaygain::Replaygain, source::Source, transcode::Transcode};
+use crate::{replaygain::Replaygain, source::SourceFile, transcode::Transcode};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -82,5 +82,5 @@ pub struct Track {
 #[serde(rename_all = "snake_case")]
 pub enum Contents {
 	Modules(Vec<PathBuf>),
-	Sources(Vec<Source>),
+	SourceFiles(Vec<SourceFile>),
 }
