@@ -17,6 +17,7 @@ mod result;
 mod run;
 mod source;
 mod transcode;
+mod unit;
 
 fn main() -> ExitCode {
 	Report::set_color_mode(ColorMode::Color);
