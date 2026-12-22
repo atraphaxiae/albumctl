@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (C) Nile Jocson <atraphaxiae@gmail.com>
 // SPDX-License-Identifier: MPL-2.0
 
+use std::process::ExitCode;
+
 use crate::run::run;
 
 mod build;
@@ -14,8 +16,12 @@ mod run;
 mod source;
 mod transcode;
 
-fn main() {
-	if let Err(e) = run() {
-		eprintln!("{e:?}\n");
+fn main() -> ExitCode {
+	match run() {
+		Ok(()) => ExitCode::SUCCESS,
+		Err(e) => {
+			eprintln!("{e:?}\n");
+			ExitCode::FAILURE
+		}
 	}
 }
