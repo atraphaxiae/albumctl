@@ -54,6 +54,8 @@ pub struct Preset {
 	pub replaygain: Option<Replaygain>,
 }
 
+pub type Metadata = BTreeMap<String, Value>;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Value {
@@ -72,8 +74,6 @@ pub struct Disc {
 	#[serde(default)]
 	pub tracks: Vec<Track>,
 }
-
-pub type Metadata = BTreeMap<String, Value>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
