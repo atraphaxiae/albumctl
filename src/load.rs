@@ -50,6 +50,8 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<Vec<Unit>, Loa
 		.into());
 	}
 
+	check_child_modules(source_dir, &root_module.contents.modules)?;
+
 	Ok(Vec::new())
 }
 
@@ -64,7 +66,7 @@ pub fn recurse_modules(
 
 pub fn check_child_modules(
 	module_dir: &Path,
-	child_module_dirs: &[&Path],
+	child_module_dirs: &[PathBuf],
 ) -> Result<(), LoadError> {
 	for child_module_dir in child_module_dirs {
 		let mut components = child_module_dir.components();
@@ -74,7 +76,7 @@ pub fn check_child_modules(
 		) {
 			return Err(LoadError::InvalidChildModulePath {
 				module_dir: module_dir.to_path_buf(),
-				child_module_dir: child_module_dir.to_path_buf(),
+				child_module_dir: child_module_dir.clone(),
 			}
 			.into());
 		}
@@ -85,7 +87,7 @@ pub fn check_child_modules(
 		if !set.insert(child_module_dir) {
 			return Err(LoadError::DuplicateChildModule {
 				module_dir: module_dir.to_path_buf(),
-				child_module_dir: child_module_dir.to_path_buf(),
+				child_module_dir: child_module_dir.clone(),
 			}
 			.into());
 		}
