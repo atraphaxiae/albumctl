@@ -19,9 +19,6 @@ pub struct RootModule {
 
 	#[serde(default)]
 	pub metadata: Metadata,
-
-	#[serde(default)]
-	pub tracklist: Tracklist,
 	pub contents: Contents,
 }
 
