@@ -25,7 +25,10 @@ pub fn load_manifest<T: DeserializeOwned>(manifest_file: &Path) -> Result<T, Man
 	Ok(manifest)
 }
 
-pub fn save_manifest<T: Serialize>(manifest_file: &Path, manifest: &T) -> Result<(), ManifestError> {
+pub fn save_manifest<T: Serialize>(
+	manifest_file: &Path,
+	manifest: &T,
+) -> Result<(), ManifestError> {
 	let error = || ManifestError::SaveManifest {
 		manifest_file: manifest_file.to_path_buf(),
 	};
