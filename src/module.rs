@@ -34,7 +34,7 @@ pub struct Module {
 	#[serde(default)]
 	pub metadata: Metadata,
 
-	#[serde(default)]
+	#[serde(rename = "discs")]
 	pub tracklist: Option<Tracklist>,
 	pub contents: Contents,
 }
