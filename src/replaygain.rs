@@ -17,7 +17,7 @@ pub struct Replaygain {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ClipMode {
-	Disabled,
+	Never,
 	PositiveGain,
-	AlwaysEnabled,
+	Always,
 }
