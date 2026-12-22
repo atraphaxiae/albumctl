@@ -39,9 +39,9 @@ pub struct Module {
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tools {
-	pub ffmpeg_path: Option<PathBuf>,
-	pub rsgain_path: Option<PathBuf>,
-	pub sacd_extract_path: Option<PathBuf>,
+	pub ffmpeg: Option<PathBuf>,
+	pub rsgain: Option<PathBuf>,
+	pub sacd_extract: Option<PathBuf>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
