@@ -39,7 +39,7 @@ pub fn save_manifest<T: Serialize>(manifest_file: &Path, manifest: &T) -> Result
 
 #[derive(Debug, Error)]
 pub enum ManifestError {
-	#[error("Could not load manifest file {manifest_file:?}")]
+	#[error("Could not load manifest from {manifest_file:?}")]
 	LoadManifest { manifest_file: PathBuf },
 
 	#[error("Could not save manifest to {manifest_file:?}")]
