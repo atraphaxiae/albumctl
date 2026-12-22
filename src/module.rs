@@ -8,7 +8,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use crate::{replaygain::Replaygain, source::SourceFile, transcode::Transcode};
+use crate::{replaygain::ReplayGain, source::SourceFile, transcode::Transcode};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,7 +49,7 @@ pub struct Tools {
 #[serde(deny_unknown_fields)]
 pub struct Preset {
 	pub transcode: Option<Transcode>,
-	pub replaygain: Option<Replaygain>,
+	pub replaygain: Option<ReplayGain>,
 }
 
 pub type Metadata = BTreeMap<String, Value>;

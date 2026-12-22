@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Replaygain {
+pub struct ReplayGain {
 	pub album_gain: bool,
 	pub target_lufs: f32,
 	pub clip_mode: ClipMode,
