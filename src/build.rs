@@ -12,7 +12,7 @@ pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<
 }
 
 #[derive(Debug, Error)]
-#[error("Failed to build source directory {dir:?}")]
+#[error("Failed to build source directory {source_dir:?}")]
 pub struct BuildError {
-	dir: PathBuf,
+	source_dir: PathBuf,
 }

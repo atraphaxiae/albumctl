@@ -13,35 +13,35 @@ use toml::{from_str, to_string_pretty};
 
 use crate::result::Result;
 
-pub fn load_manifest<T: DeserializeOwned>(file: &Path) -> Result<T, ManifestError> {
+pub fn load_manifest<T: DeserializeOwned>(manifest_file: &Path) -> Result<T, ManifestError> {
 	let error = || ManifestError::LoadManifest {
-		file: file.to_path_buf(),
+		manifest_file: manifest_file.to_path_buf(),
 	};
 
-	let data = read_to_string(file).change_context_lazy(error)?;
+	let data = read_to_string(manifest_file).change_context_lazy(error)?;
 
 	let manifest = from_str(&data).change_context_lazy(error)?;
 
 	Ok(manifest)
 }
 
-pub fn save_manifest<T: Serialize>(file: &Path, manifest: &T) -> Result<(), ManifestError> {
+pub fn save_manifest<T: Serialize>(manifest_file: &Path, manifest: &T) -> Result<(), ManifestError> {
 	let error = || ManifestError::SaveManifest {
-		file: file.to_path_buf(),
+		manifest_file: manifest_file.to_path_buf(),
 	};
 
 	let data = to_string_pretty(manifest).change_context_lazy(error)?;
 
-	write(file, data).change_context_lazy(error)?;
+	write(manifest_file, data).change_context_lazy(error)?;
 
 	Ok(())
 }
 
 #[derive(Debug, Error)]
 pub enum ManifestError {
-	#[error("Could not load manifest file {file:?}")]
-	LoadManifest { file: PathBuf },
+	#[error("Could not load manifest file {manifest_file:?}")]
+	LoadManifest { manifest_file: PathBuf },
 
-	#[error("Could not save manifest to {file:?}")]
-	SaveManifest { file: PathBuf },
+	#[error("Could not save manifest to {manifest_file:?}")]
+	SaveManifest { manifest_file: PathBuf },
 }
