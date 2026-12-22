@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use thiserror::Error;
 
+use crate::result::Result;
+
 pub fn build(source_dir: &Path, preset: &str, output_dir: &Path) -> Result<(), BuildError> {
 	Ok(())
 }
