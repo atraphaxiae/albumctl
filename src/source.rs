@@ -12,7 +12,7 @@ pub enum SourceFile {
 		input_file: PathBuf,
 		output_file: Option<PathBuf>,
 	},
-	Track {
+	Single {
 		input_file: PathBuf,
 		disc_number: NonZeroUsize,
 		track_number: NonZeroUsize,
