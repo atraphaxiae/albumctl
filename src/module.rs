@@ -35,7 +35,7 @@ pub struct Module {
 	pub metadata: Metadata,
 
 	#[serde(default)]
-	pub tracklist: Tracklist,
+	pub tracklist: Option<Tracklist>,
 	pub contents: Contents,
 }
 
