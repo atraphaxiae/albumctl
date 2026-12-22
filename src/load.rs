@@ -12,13 +12,13 @@ use thiserror::Error;
 
 use crate::{
 	manifest::load_manifest,
-	module::{Disc, RootModule},
+	module::{Disc, Preset, RootModule},
 	result::Result,
 	unit::Unit,
 };
 
-pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<Vec<Unit>, LoadError> {
-	let root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
+pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<(Preset, Vec<Unit>), LoadError> {
+	let mut root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
 		.change_context_lazy(|| {
 			LoadError::LoadRoot {
 				root_module_dir: source_dir.to_path_buf(),
@@ -26,7 +26,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<Vec<Unit>, Loa
 			.into()
 		})?;
 
-	let Some(preset) = root_module.presets.get(preset_name) else {
+	let Some(preset) = root_module.presets.remove(preset_name) else {
 		return Err(LoadError::UndefinedPreset {
 			root_module_dir: source_dir.to_path_buf(),
 			preset_name: preset_name.to_string(),
@@ -52,7 +52,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<Vec<Unit>, Loa
 
 	check_child_modules(source_dir, &root_module.contents.modules)?;
 
-	Ok(Vec::new())
+	Ok((preset, Vec::new()))
 }
 
 pub fn recurse_modules(
