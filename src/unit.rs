@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::{
 	module::{Disc, Metadata},
@@ -12,8 +12,8 @@ use crate::{
 
 #[derive(Debug, Serialize)]
 pub struct Unit {
-	leaf_module_dir: PathBuf,
-	effective_metadata: Metadata,
-	effective_discs: Vec<Disc>,
-	source_files: Vec<SourceFile>,
+	pub leaf_module_dir: PathBuf,
+	pub effective_metadata: Metadata,
+	pub effective_discs: Vec<Disc>,
+	pub source_files: Vec<SourceFile>,
 }
