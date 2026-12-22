@@ -17,9 +17,9 @@ pub fn run() -> Result<(), RunError> {
 	match args.command {
 		Command::Build {
 			source_dir,
-			preset,
+			preset_name,
 			output_dir,
-		} => build(&source_dir, &preset, &output_dir).change_context(RunError)?,
+		} => build(&source_dir, &preset_name, &output_dir).change_context(RunError)?,
 	}
 
 	Ok(())

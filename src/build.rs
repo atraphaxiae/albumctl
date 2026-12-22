@@ -7,7 +7,7 @@ use thiserror::Error;
 
 use crate::result::Result;
 
-pub fn build(source_dir: &Path, preset: &str, output_dir: &Path) -> Result<(), BuildError> {
+pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<(), BuildError> {
 	Ok(())
 }
 
