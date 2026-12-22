@@ -19,13 +19,13 @@ pub struct RootModule {
 
 	#[serde(default)]
 	pub metadata: Metadata,
-	pub contents: RootContents
+	pub contents: RootContents,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RootContents {
-	pub modules: Vec<PathBuf>
+	pub modules: Vec<PathBuf>,
 }
 
 #[derive(Debug, Deserialize)]
