@@ -3,6 +3,8 @@
 
 use std::process::ExitCode;
 
+use error_stack::{Report, fmt::ColorMode};
+
 use crate::run::run;
 
 mod build;
@@ -17,6 +19,8 @@ mod source;
 mod transcode;
 
 fn main() -> ExitCode {
+	Report::set_color_mode(ColorMode::Color);
+
 	match run() {
 		Ok(()) => ExitCode::SUCCESS,
 		Err(e) => {
