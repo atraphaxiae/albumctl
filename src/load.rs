@@ -1,2 +1,135 @@
 // SPDX-FileCopyrightText: Copyright (C) Nile Jocson <atraphaxiae@gmail.com>
 // SPDX-License-Identifier: MPL-2.0
+
+use std::{
+	collections::HashSet,
+	fs::Metadata,
+	path::{Component, Path, PathBuf},
+};
+
+use error_stack::ResultExt;
+use thiserror::Error;
+
+use crate::{
+	manifest::load_manifest,
+	module::{Disc, RootModule},
+	result::Result,
+	unit::Unit,
+};
+
+pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<Vec<Unit>, LoadError> {
+	let root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
+		.change_context_lazy(|| {
+			LoadError::LoadRoot {
+				root_module_dir: source_dir.to_path_buf(),
+			}
+			.into()
+		})?;
+
+	let Some(preset) = root_module.presets.get(preset_name) else {
+		return Err(LoadError::UndefinedPreset {
+			root_module_dir: source_dir.to_path_buf(),
+			preset_name: preset_name.to_string(),
+		}
+		.into());
+	};
+
+	if preset.transcode.is_some() && root_module.tools.ffmpeg.is_none() {
+		return Err(LoadError::MissingFfmpegForTranscode {
+			root_module_dir: source_dir.to_path_buf(),
+			preset_name: preset_name.to_string(),
+		}
+		.into());
+	}
+
+	if preset.replaygain.is_some() && root_module.tools.rsgain.is_none() {
+		return Err(LoadError::MissingRsgainForReplayGain {
+			root_module_dir: source_dir.to_path_buf(),
+			preset_name: preset_name.to_string(),
+		}
+		.into());
+	}
+
+	Ok(Vec::new())
+}
+
+pub fn recurse_modules(
+	module_dir: &Path,
+	parent_metadata: &Metadata,
+	parent_discs: Option<&[Disc]>,
+	loaded_units: &mut Vec<Unit>,
+) -> Result<(), LoadError> {
+	Ok(())
+}
+
+pub fn check_child_modules(
+	module_dir: &Path,
+	child_module_dirs: &[&Path],
+) -> Result<(), LoadError> {
+	for child_module_dir in child_module_dirs {
+		let mut components = child_module_dir.components();
+		if !matches!(
+			(components.next(), components.next()),
+			(Some(Component::Normal(_)), None)
+		) {
+			return Err(LoadError::InvalidChildModulePath {
+				module_dir: module_dir.to_path_buf(),
+				child_module_dir: child_module_dir.to_path_buf(),
+			}
+			.into());
+		}
+	}
+
+	let mut set = HashSet::new();
+	for child_module_dir in child_module_dirs {
+		if !set.insert(child_module_dir) {
+			return Err(LoadError::DuplicateChildModule {
+				module_dir: module_dir.to_path_buf(),
+				child_module_dir: child_module_dir.to_path_buf(),
+			}
+			.into());
+		}
+	}
+
+	Ok(())
+}
+
+#[derive(Debug, Error)]
+pub enum LoadError {
+	#[error("Could not load root module {root_module_dir:?}")]
+	LoadRoot { root_module_dir: PathBuf },
+
+	#[error("Root module {root_module_dir:?} does not define a preset named {preset_name:?}")]
+	UndefinedPreset {
+		root_module_dir: PathBuf,
+		preset_name: String,
+	},
+
+	#[error(
+		"Root module {root_module_dir:?} defines transcode options for selected preset {preset_name:?} but no ffmpeg command is supplied"
+	)]
+	MissingFfmpegForTranscode {
+		root_module_dir: PathBuf,
+		preset_name: String,
+	},
+
+	#[error(
+		"Root module {root_module_dir:?} defines ReplayGain options for selected preset {preset_name:?} but no rsgain command is supplied"
+	)]
+	MissingRsgainForReplayGain {
+		root_module_dir: PathBuf,
+		preset_name: String,
+	},
+
+	#[error("Module {module_dir:?} contains an invalid child module path {child_module_dir:?}")]
+	InvalidChildModulePath {
+		module_dir: PathBuf,
+		child_module_dir: PathBuf,
+	},
+
+	#[error("Module {module_dir:?} declares child module {child_module_dir:?} more than once")]
+	DuplicateChildModule {
+		module_dir: PathBuf,
+		child_module_dir: PathBuf,
+	},
+}
