@@ -33,9 +33,7 @@ pub struct RootContents {
 pub struct Module {
 	#[serde(default)]
 	pub metadata: Metadata,
-
-	#[serde(rename = "discs")]
-	pub tracklist: Option<Tracklist>,
+	pub discs: Option<Vec<Disc>>,
 	pub contents: Contents,
 }
 
@@ -62,8 +60,6 @@ pub enum Value {
 	Single(String),
 	List(Vec<String>),
 }
-
-pub type Tracklist = Vec<Disc>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
