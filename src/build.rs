@@ -13,7 +13,7 @@ pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<
 		source_dir: source_dir.to_path_buf(),
 	};
 
-	let (preset, units) = load_units(source_dir, preset_name).change_context_lazy(error)?;
+	let (preset, loaded_units) = load_units(source_dir, preset_name).change_context_lazy(error)?;
 
 	Ok(())
 }

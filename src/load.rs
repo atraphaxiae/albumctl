@@ -3,7 +3,6 @@
 
 use std::{
 	collections::HashSet,
-	fs::Metadata,
 	path::{Component, Path, PathBuf},
 };
 
@@ -12,7 +11,7 @@ use thiserror::Error;
 
 use crate::{
 	manifest::load_manifest,
-	module::{Disc, Preset, RootModule},
+	module::{Contents, Disc, Metadata, Module, Preset, RootModule},
 	result::Result,
 	unit::Unit,
 };
@@ -52,7 +51,19 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<(Preset, Vec<U
 
 	check_child_modules(source_dir, &root_module.contents.modules)?;
 
-	Ok((preset, Vec::new()))
+	let mut loaded_units = Vec::new();
+	for child_module_dir in root_module.contents.modules {
+		if let Err(e) = recurse_modules(
+			&child_module_dir,
+			&root_module.metadata,
+			None,
+			&mut loaded_units,
+		) {
+			eprintln!("{e:?}\n");
+		}
+	}
+
+	Ok((preset, loaded_units))
 }
 
 pub fn recurse_modules(
@@ -61,6 +72,53 @@ pub fn recurse_modules(
 	parent_discs: Option<&[Disc]>,
 	loaded_units: &mut Vec<Unit>,
 ) -> Result<(), LoadError> {
+	let module =
+		load_manifest::<Module>(&module_dir.join("module.toml")).change_context_lazy(|| {
+			LoadError::LoadModule {
+				module_dir: module_dir.to_path_buf(),
+			}
+			.into()
+		})?;
+	let metadata = parent_metadata
+		.iter()
+		.chain(module.metadata.iter())
+		.map(|(key, value)| (key.clone(), value.clone()))
+		.collect::<Metadata>();
+
+	let discs = module.discs.as_deref().or(parent_discs);
+
+	match module.contents {
+		Contents::Modules(child_module_dirs) => {
+			check_child_modules(module_dir, &child_module_dirs)?;
+			for child_module_dir in child_module_dirs {
+				if let Err(e) = recurse_modules(
+					&module_dir.join(child_module_dir),
+					&metadata,
+					discs,
+					loaded_units,
+				) {
+					eprintln!("{e:?}\n")
+				}
+			}
+		}
+
+		Contents::SourceFiles(source_files) => {
+			let Some(discs) = discs else {
+				return Err(LoadError::NoEffectiveTracklist {
+					leaf_module_dir: module_dir.to_path_buf(),
+				}
+				.into());
+			};
+
+			loaded_units.push(Unit {
+				leaf_module_dir: module_dir.to_path_buf(),
+				effective_metadata: metadata,
+				effective_discs: discs.to_vec(),
+				source_files,
+			});
+		}
+	}
+
 	Ok(())
 }
 
@@ -122,6 +180,14 @@ pub enum LoadError {
 		root_module_dir: PathBuf,
 		preset_name: String,
 	},
+
+	#[error("Could not load module {module_dir:?}")]
+	LoadModule { module_dir: PathBuf },
+
+	#[error(
+		"Leaf module {leaf_module_dir:?} declares source files but no tracklist was found in it or any of its ancestors"
+	)]
+	NoEffectiveTracklist { leaf_module_dir: PathBuf },
 
 	#[error("Module {module_dir:?} contains an invalid child module path {child_module_dir:?}")]
 	InvalidChildModulePath {
