@@ -13,6 +13,7 @@ use crate::{
 	manifest::load_manifest,
 	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,
+	source::SourceFile,
 	unit::Unit,
 };
 
@@ -55,6 +56,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	for child_module_dir in root_module.contents.modules {
 		if let Err(e) = recurse_modules(
 			&child_module_dir,
+			&root_module.tools,
 			&root_module.metadata,
 			None,
 			&mut loaded_units,
@@ -79,6 +81,7 @@ pub struct LoadUnitsOutcome {
 
 pub fn recurse_modules(
 	module_dir: &Path,
+	tools: &Tools,
 	parent_metadata: &Metadata,
 	parent_discs: Option<&[Disc]>,
 	loaded_units: &mut Vec<Unit>,
@@ -104,6 +107,7 @@ pub fn recurse_modules(
 			for child_module_dir in child_module_dirs {
 				if let Err(e) = recurse_modules(
 					&module_dir.join(child_module_dir),
+					&tools,
 					&metadata,
 					discs,
 					loaded_units,
@@ -120,6 +124,28 @@ pub fn recurse_modules(
 				}
 				.into());
 			};
+
+			for source_file in &source_files {
+				match source_file {
+					SourceFile::Split { input_file, .. } if tools.ffmpeg.is_none() => {
+						return Err(LoadError::MissingFfmpegForSplit {
+							module_dir: module_dir.to_path_buf(),
+							input_file: input_file.clone(),
+						}
+						.into());
+					}
+
+					SourceFile::Sacd { input_file, .. } if tools.sacd_extract.is_none() => {
+						return Err(LoadError::MissingSacdExtractForSacd {
+							module_dir: module_dir.to_path_buf(),
+							input_file: input_file.clone(),
+						}
+						.into());
+					}
+
+					_ => (),
+				}
+			}
 
 			loaded_units.push(Unit {
 				leaf_module_dir: module_dir.to_path_buf(),
@@ -199,6 +225,22 @@ pub enum LoadError {
 		"Leaf module {leaf_module_dir:?} declares source files but no tracklist was found in it or any of its ancestors"
 	)]
 	NoEffectiveTracklist { leaf_module_dir: PathBuf },
+
+	#[error(
+		"Module {module_dir:?} declares input file {input_file:?} as a split source file but no ffmpeg command is supplied"
+	)]
+	MissingFfmpegForSplit {
+		module_dir: PathBuf,
+		input_file: PathBuf,
+	},
+
+	#[error(
+		"Module {module_dir:?} declares input file {input_file:?} as an SACD source file but no sacd_extract command is supplied"
+	)]
+	MissingSacdExtractForSacd {
+		module_dir: PathBuf,
+		input_file: PathBuf,
+	},
 
 	#[error("Module {module_dir:?} contains an invalid child module path {child_module_dir:?}")]
 	InvalidChildModulePath {
