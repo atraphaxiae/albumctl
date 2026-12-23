@@ -11,12 +11,12 @@ use thiserror::Error;
 
 use crate::{
 	manifest::load_manifest,
-	module::{Contents, Disc, Metadata, Module, Preset, RootModule},
+	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,
 	unit::Unit,
 };
 
-pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<(Preset, Vec<Unit>), LoadError> {
+pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
 	let mut root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
 		.change_context_lazy(|| {
 			LoadError::LoadRoot {
@@ -63,7 +63,18 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<(Preset, Vec<U
 		}
 	}
 
-	Ok((preset, loaded_units))
+	Ok(LoadUnitsOutcome {
+		tools: root_module.tools,
+		preset,
+		loaded_units,
+	})
+}
+
+#[derive(Debug)]
+pub struct LoadUnitsOutcome {
+	pub tools: Tools,
+	pub preset: Preset,
+	pub loaded_units: Vec<Unit>,
 }
 
 pub fn recurse_modules(
