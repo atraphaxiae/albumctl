@@ -53,9 +53,9 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	check_child_modules(source_dir, &root_module.contents.modules)?;
 
 	let mut loaded_units = Vec::new();
-	for child_module_dir in root_module.contents.modules {
+	for child_module_dir in &root_module.contents.modules {
 		if let Err(e) = recurse_modules(
-			&child_module_dir,
+			&source_dir.join(child_module_dir),
 			&root_module.tools,
 			&root_module.metadata,
 			None,
@@ -104,7 +104,7 @@ pub fn recurse_modules(
 	match module.contents {
 		Contents::Modules(child_module_dirs) => {
 			check_child_modules(module_dir, &child_module_dirs)?;
-			for child_module_dir in child_module_dirs {
+			for child_module_dir in &child_module_dirs {
 				if let Err(e) = recurse_modules(
 					&module_dir.join(child_module_dir),
 					&tools,
