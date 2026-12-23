@@ -93,6 +93,7 @@ pub fn recurse_modules(
 			}
 			.into()
 		})?;
+
 	let metadata = parent_metadata
 		.iter()
 		.chain(module.metadata.iter())
