@@ -11,5 +11,6 @@ pub type Index = HashMap<String, IndexItem>;
 #[serde(deny_unknown_fields)]
 pub struct IndexItem {
 	leaf_module_path: PathBuf,
+	managed_dir: PathBuf,
 	managed_files: Vec<PathBuf>,
 }
