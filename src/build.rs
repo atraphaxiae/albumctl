@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: Copyright (C) Nile Jocson <atraphaxiae@gmail.com>
 // SPDX-License-Identifier: MPL-2.0
 
-use std::path::{Path, PathBuf};
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+};
 
 use error_stack::ResultExt;
 use thiserror::Error;
@@ -18,7 +21,10 @@ pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<
 	};
 
 	let previous_index = load_index(output_dir).change_context_lazy(error)?;
-	let mut current_index = Index::new();
+	let mut current_index = Index {
+		preset: preset_name.to_string(),
+		items: HashMap::new(),
+	};
 
 	let LoadUnitsOutcome {
 		tools,

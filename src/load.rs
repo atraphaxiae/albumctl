@@ -19,7 +19,7 @@ use crate::{
 	unit::Unit,
 };
 
-pub fn load_index(output_dir: &Path) -> Result<Index, LoadError> {
+pub fn load_index(output_dir: &Path) -> Result<Option<Index>, LoadError> {
 	create_dir_all(output_dir).change_context_lazy(|| LoadError::CreateOutputDir {
 		output_dir: output_dir.to_path_buf(),
 	})?;
