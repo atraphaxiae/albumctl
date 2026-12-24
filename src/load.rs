@@ -15,7 +15,7 @@ use crate::{
 	manifest::{load_manifest, load_or_create_manifest},
 	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,
-	source::{self, SourceFile},
+	source::SourceFile,
 	unit::Unit,
 };
 
@@ -59,8 +59,9 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 		.into());
 	}
 
-	check_child_modules(source_dir, &root_module.contents.modules)?;
+	check_child_modules(None, &root_module.contents.modules)?;
 
+	let mut failed_module_paths = Vec::new();
 	let mut loaded_units = Vec::new();
 	for child_module_dir in &root_module.contents.modules {
 		if let Err(e) = recurse_modules(
@@ -69,8 +70,10 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 			&root_module.tools,
 			&root_module.metadata,
 			None,
+			&mut failed_module_paths,
 			&mut loaded_units,
 		) {
+			failed_module_paths.push(child_module_dir.clone());
 			eprintln!("{e:?}\n");
 		}
 	}
@@ -78,6 +81,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	Ok(LoadUnitsOutcome {
 		tools: root_module.tools,
 		preset,
+		failed_module_paths,
 		loaded_units,
 	})
 }
@@ -86,6 +90,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 pub struct LoadUnitsOutcome {
 	pub tools: Tools,
 	pub preset: Preset,
+	pub failed_module_paths: Vec<PathBuf>,
 	pub loaded_units: Vec<Unit>,
 }
 
@@ -95,6 +100,7 @@ pub fn recurse_modules(
 	tools: &Tools,
 	parent_metadata: &Metadata,
 	parent_discs: Option<&[Disc]>,
+	failed_module_paths: &mut Vec<PathBuf>,
 	loaded_units: &mut Vec<Unit>,
 ) -> Result<(), LoadError> {
 	let module = load_manifest::<Module>(&source_dir.join(module_dir).join("module.toml"))
@@ -112,16 +118,19 @@ pub fn recurse_modules(
 
 	match module.contents {
 		Contents::Modules(child_module_dirs) => {
-			check_child_modules(module_dir, &child_module_dirs)?;
+			check_child_modules(Some(module_dir), &child_module_dirs)?;
 			for child_module_dir in &child_module_dirs {
+				let child_module_dir = module_dir.join(child_module_dir);
 				if let Err(e) = recurse_modules(
 					&source_dir,
-					&module_dir.join(child_module_dir),
+					&child_module_dir,
 					&tools,
 					&metadata,
 					discs,
+					failed_module_paths,
 					loaded_units,
 				) {
+					failed_module_paths.push(child_module_dir);
 					eprintln!("{e:?}\n")
 				}
 			}
@@ -170,7 +179,7 @@ pub fn recurse_modules(
 }
 
 pub fn check_child_modules(
-	module_dir: &Path,
+	module_dir: Option<&Path>,
 	child_module_dirs: &[PathBuf],
 ) -> Result<(), LoadError> {
 	for child_module_dir in child_module_dirs {
@@ -179,22 +188,42 @@ pub fn check_child_modules(
 			(components.next(), components.next()),
 			(Some(Component::Normal(_)), None)
 		) {
-			return Err(LoadError::InvalidChildModulePath {
-				module_dir: module_dir.to_path_buf(),
-				child_module_dir: child_module_dir.clone(),
+			match module_dir {
+				Some(module_dir) => {
+					return Err(LoadError::InvalidChildModulePath {
+						module_dir: module_dir.to_path_buf(),
+						child_module_dir: child_module_dir.clone(),
+					}
+					.into());
+				}
+				None => {
+					return Err(LoadError::InvalidRootChildModulePath {
+						child_module_dir: child_module_dir.clone(),
+					}
+					.into());
+				}
 			}
-			.into());
 		}
 	}
 
 	let mut set = HashSet::new();
 	for child_module_dir in child_module_dirs {
 		if !set.insert(child_module_dir) {
-			return Err(LoadError::DuplicateChildModule {
-				module_dir: module_dir.to_path_buf(),
-				child_module_dir: child_module_dir.clone(),
+			match module_dir {
+				Some(module_dir) => {
+					return Err(LoadError::DuplicateChildModule {
+						module_dir: module_dir.to_path_buf(),
+						child_module_dir: child_module_dir.clone(),
+					}
+					.into());
+				}
+				None => {
+					return Err(LoadError::DuplicateRootChildModule {
+						child_module_dir: child_module_dir.clone(),
+					}
+					.into());
+				}
 			}
-			.into());
 		}
 	}
 
@@ -248,6 +277,12 @@ pub enum LoadError {
 		module_dir: PathBuf,
 		input_file: PathBuf,
 	},
+
+	#[error("Root module contains an invalid child module path {child_module_dir:?}")]
+	InvalidRootChildModulePath { child_module_dir: PathBuf },
+
+	#[error("Root module declares child module {child_module_dir:?} more than once")]
+	DuplicateRootChildModule { child_module_dir: PathBuf },
 
 	#[error("Module {module_dir:?} contains an invalid child module path {child_module_dir:?}")]
 	InvalidChildModulePath {
