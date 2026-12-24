@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use std::{
-	fs::{self, OpenOptions, write},
-	io,
+	fs::{self, write},
 	path::{Path, PathBuf},
 };
 
