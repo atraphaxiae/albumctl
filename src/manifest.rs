@@ -26,28 +26,6 @@ pub fn load_manifest<T: DeserializeOwned>(manifest_file: &Path) -> Result<T, Man
 	Ok(manifest)
 }
 
-pub fn load_or_create_manifest<T>(manifest_file: &Path) -> Result<T, ManifestError>
-where
-	T: DeserializeOwned + Default,
-{
-	let error = || ManifestError::LoadOrCreateManifest {
-		manifest_file: manifest_file.to_path_buf(),
-	};
-
-	let file = OpenOptions::new()
-		.read(true)
-		.write(true)
-		.create(true)
-		.open(manifest_file)
-		.change_context_lazy(error)?;
-
-	let data = io::read_to_string(file).change_context_lazy(error)?;
-
-	let manifest = from_str(&data).change_context_lazy(error)?;
-
-	Ok(manifest)
-}
-
 pub fn save_manifest<T: Serialize>(
 	manifest_file: &Path,
 	manifest: &T,
@@ -67,9 +45,6 @@ pub fn save_manifest<T: Serialize>(
 pub enum ManifestError {
 	#[error("Could not load manifest from {manifest_file:?}")]
 	LoadManifest { manifest_file: PathBuf },
-
-	#[error("Could not load manifest from or create manifest file at {manifest_file:?}")]
-	LoadOrCreateManifest { manifest_file: PathBuf },
 
 	#[error("Could not save manifest to {manifest_file:?}")]
 	SaveManifest { manifest_file: PathBuf },

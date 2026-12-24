@@ -12,7 +12,7 @@ use thiserror::Error;
 
 use crate::{
 	index::Index,
-	manifest::{load_manifest, load_or_create_manifest},
+	manifest::load_manifest,
 	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,
 	source::SourceFile,
@@ -24,14 +24,20 @@ pub fn load_index(output_dir: &Path) -> Result<Option<Index>, LoadError> {
 		output_dir: output_dir.to_path_buf(),
 	})?;
 
-	let index =
-		load_or_create_manifest(&output_dir.join("index.toml")).change_context_lazy(|| {
-			LoadError::LoadIndex {
+	let index_file = output_dir.join("index.toml");
+	match index_file.try_exists() {
+		Ok(true) => Ok(Some(load_manifest(&index_file).change_context_lazy(
+			|| LoadError::LoadIndex {
 				output_dir: output_dir.to_path_buf(),
-			}
-		})?;
+			},
+		)?)),
 
-	Ok(index)
+		Ok(false) => Ok(None),
+
+		Err(e) => Err(e).change_context_lazy(|| LoadError::LoadIndex {
+			output_dir: output_dir.to_path_buf(),
+		}),
+	}
 }
 
 pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
@@ -235,7 +241,7 @@ pub enum LoadError {
 	#[error("Could not create output directory {output_dir:?}")]
 	CreateOutputDir { output_dir: PathBuf },
 
-	#[error("Could not load or create new build index for output directory {output_dir:?}")]
+	#[error("Could not load build index for output directory {output_dir:?}")]
 	LoadIndex { output_dir: PathBuf },
 
 	#[error("Could not load root module")]
