@@ -9,6 +9,7 @@ use crate::run::run;
 
 mod build;
 mod cli;
+mod index;
 mod load;
 mod manifest;
 mod module;
