@@ -20,11 +20,8 @@ use crate::{
 };
 
 pub fn load_index(output_dir: &Path) -> Result<Index, LoadError> {
-	create_dir_all(output_dir).change_context_lazy(|| {
-		LoadError::CreateOutputDir {
-			output_dir: output_dir.to_path_buf(),
-		}
-		.into()
+	create_dir_all(output_dir).change_context_lazy(|| LoadError::CreateOutputDir {
+		output_dir: output_dir.to_path_buf(),
 	})?;
 
 	let index =
@@ -39,11 +36,8 @@ pub fn load_index(output_dir: &Path) -> Result<Index, LoadError> {
 
 pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
 	let mut root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
-		.change_context_lazy(|| {
-			LoadError::LoadRoot {
-				root_module_dir: source_dir.to_path_buf(),
-			}
-			.into()
+		.change_context_lazy(|| LoadError::LoadRoot {
+			root_module_dir: source_dir.to_path_buf(),
 		})?;
 
 	let Some(preset) = root_module.presets.remove(preset_name) else {
@@ -111,7 +105,6 @@ pub fn recurse_modules(
 			LoadError::LoadModule {
 				module_dir: module_dir.to_path_buf(),
 			}
-			.into()
 		})?;
 
 	let metadata = parent_metadata
