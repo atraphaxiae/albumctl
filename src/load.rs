@@ -15,7 +15,7 @@ use crate::{
 	manifest::{load_manifest, load_or_create_manifest},
 	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,
-	source::SourceFile,
+	source::{self, SourceFile},
 	unit::Unit,
 };
 
@@ -69,7 +69,8 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	let mut loaded_units = Vec::new();
 	for child_module_dir in &root_module.contents.modules {
 		if let Err(e) = recurse_modules(
-			&source_dir.join(child_module_dir),
+			source_dir,
+			child_module_dir,
 			&root_module.tools,
 			&root_module.metadata,
 			None,
@@ -94,17 +95,16 @@ pub struct LoadUnitsOutcome {
 }
 
 pub fn recurse_modules(
+	source_dir: &Path,
 	module_dir: &Path,
 	tools: &Tools,
 	parent_metadata: &Metadata,
 	parent_discs: Option<&[Disc]>,
 	loaded_units: &mut Vec<Unit>,
 ) -> Result<(), LoadError> {
-	let module =
-		load_manifest::<Module>(&module_dir.join("module.toml")).change_context_lazy(|| {
-			LoadError::LoadModule {
-				module_dir: module_dir.to_path_buf(),
-			}
+	let module = load_manifest::<Module>(&source_dir.join(module_dir).join("module.toml"))
+		.change_context_lazy(|| LoadError::LoadModule {
+			module_dir: module_dir.to_path_buf(),
 		})?;
 
 	let metadata = parent_metadata
@@ -120,6 +120,7 @@ pub fn recurse_modules(
 			check_child_modules(module_dir, &child_module_dirs)?;
 			for child_module_dir in &child_module_dirs {
 				if let Err(e) = recurse_modules(
+					&source_dir,
 					&module_dir.join(child_module_dir),
 					&tools,
 					&metadata,
