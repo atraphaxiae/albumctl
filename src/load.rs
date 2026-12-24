@@ -3,6 +3,7 @@
 
 use std::{
 	collections::HashSet,
+	fs::create_dir_all,
 	path::{Component, Path, PathBuf},
 };
 
@@ -10,12 +11,31 @@ use error_stack::ResultExt;
 use thiserror::Error;
 
 use crate::{
-	manifest::load_manifest,
+	index::Index,
+	manifest::{load_manifest, load_or_create_manifest},
 	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,
 	source::SourceFile,
 	unit::Unit,
 };
+
+pub fn load_index(output_dir: &Path) -> Result<Index, LoadError> {
+	create_dir_all(output_dir).change_context_lazy(|| {
+		LoadError::CreateOutputDir {
+			output_dir: output_dir.to_path_buf(),
+		}
+		.into()
+	})?;
+
+	let index =
+		load_or_create_manifest(&output_dir.join("index.toml")).change_context_lazy(|| {
+			LoadError::LoadIndex {
+				output_dir: output_dir.to_path_buf(),
+			}
+		})?;
+
+	Ok(index)
+}
 
 pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
 	let mut root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
@@ -194,6 +214,12 @@ pub fn check_child_modules(
 
 #[derive(Debug, Error)]
 pub enum LoadError {
+	#[error("Could not create output directory {output_dir:?}")]
+	CreateOutputDir { output_dir: PathBuf },
+
+	#[error("Could not load or create new build index for output directory {output_dir:?}")]
+	LoadIndex { output_dir: PathBuf },
+
 	#[error("Could not load root module {root_module_dir:?}")]
 	LoadRoot { root_module_dir: PathBuf },
 
