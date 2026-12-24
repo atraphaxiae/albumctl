@@ -11,7 +11,7 @@ use error_stack::ResultExt;
 use thiserror::Error;
 
 use crate::{
-	index::Index,
+	incremental::Index,
 	manifest::load_manifest,
 	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
 	result::Result,

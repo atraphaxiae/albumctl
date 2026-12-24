@@ -10,7 +10,7 @@ use error_stack::ResultExt;
 use thiserror::Error;
 
 use crate::{
-	index::Index,
+	incremental::Index,
 	load::{LoadUnitsOutcome, load_index, load_units},
 	result::Result,
 };

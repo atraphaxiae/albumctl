@@ -12,7 +12,7 @@
 !/src/main.rs
 !/src/build.rs
 !/src/cli.rs
-!/src/index.rs
+!/src/incremental.rs
 !/src/load.rs
 !/src/manifest.rs
 !/src/module.rs
