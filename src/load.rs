@@ -67,7 +67,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 
 	check_child_modules(None, &root_module.contents.modules)?;
 
-	let mut failed_module_paths = Vec::new();
+	let mut failed_module_dirs = Vec::new();
 	let mut loaded_units = Vec::new();
 	for child_module_dir in &root_module.contents.modules {
 		if let Err(e) = recurse_modules(
@@ -76,10 +76,10 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 			&root_module.tools,
 			&root_module.metadata,
 			None,
-			&mut failed_module_paths,
+			&mut failed_module_dirs,
 			&mut loaded_units,
 		) {
-			failed_module_paths.push(child_module_dir.clone());
+			failed_module_dirs.push(child_module_dir.clone());
 			eprintln!("{e:?}\n");
 		}
 	}
@@ -87,7 +87,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	Ok(LoadUnitsOutcome {
 		tools: root_module.tools,
 		preset,
-		failed_module_paths,
+		failed_module_dirs,
 		loaded_units,
 	})
 }
@@ -96,7 +96,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 pub struct LoadUnitsOutcome {
 	pub tools: Tools,
 	pub preset: Preset,
-	pub failed_module_paths: Vec<PathBuf>,
+	pub failed_module_dirs: Vec<PathBuf>,
 	pub loaded_units: Vec<Unit>,
 }
 
@@ -106,7 +106,7 @@ pub fn recurse_modules(
 	tools: &Tools,
 	parent_metadata: &Metadata,
 	parent_discs: Option<&[Disc]>,
-	failed_module_paths: &mut Vec<PathBuf>,
+	failed_module_dirs: &mut Vec<PathBuf>,
 	loaded_units: &mut Vec<Unit>,
 ) -> Result<(), LoadError> {
 	let module = load_manifest::<Module>(&source_dir.join(module_dir).join("module.toml"))
@@ -133,10 +133,10 @@ pub fn recurse_modules(
 					&tools,
 					&metadata,
 					discs,
-					failed_module_paths,
+					failed_module_dirs,
 					loaded_units,
 				) {
-					failed_module_paths.push(child_module_dir);
+					failed_module_dirs.push(child_module_dir);
 					eprintln!("{e:?}\n")
 				}
 			}

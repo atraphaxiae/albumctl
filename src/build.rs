@@ -29,7 +29,7 @@ pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<
 	let LoadUnitsOutcome {
 		tools,
 		preset,
-		failed_module_paths,
+		failed_module_dirs,
 		loaded_units,
 	} = load_units(source_dir, preset_name).change_context_lazy(error)?;
 

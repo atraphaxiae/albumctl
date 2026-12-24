@@ -15,7 +15,7 @@ pub struct Index {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IndexItem {
-	pub leaf_module_path: PathBuf,
+	pub leaf_module_dir: PathBuf,
 	pub managed_dir: PathBuf,
 	pub managed_files: Vec<PathBuf>,
 }
