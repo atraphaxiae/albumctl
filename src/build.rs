@@ -7,6 +7,7 @@ use error_stack::ResultExt;
 use thiserror::Error;
 
 use crate::{
+	index::Index,
 	load::{LoadUnitsOutcome, load_index, load_units},
 	result::Result,
 };
@@ -17,6 +18,7 @@ pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<
 	};
 
 	let previous_index = load_index(output_dir).change_context_lazy(error)?;
+	let mut current_index = Index::new();
 
 	let LoadUnitsOutcome {
 		tools,
