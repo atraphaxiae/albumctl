@@ -36,13 +36,10 @@ pub fn load_index(output_dir: &Path) -> Result<Index, LoadError> {
 
 pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
 	let mut root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
-		.change_context_lazy(|| LoadError::LoadRoot {
-			root_module_dir: source_dir.to_path_buf(),
-		})?;
+		.change_context_lazy(|| LoadError::LoadRoot)?;
 
 	let Some(preset) = root_module.presets.remove(preset_name) else {
 		return Err(LoadError::UndefinedPreset {
-			root_module_dir: source_dir.to_path_buf(),
 			preset_name: preset_name.to_string(),
 		}
 		.into());
@@ -50,7 +47,6 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 
 	if preset.transcode.is_some() && root_module.tools.ffmpeg.is_none() {
 		return Err(LoadError::MissingFfmpegForTranscode {
-			root_module_dir: source_dir.to_path_buf(),
 			preset_name: preset_name.to_string(),
 		}
 		.into());
@@ -58,7 +54,6 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 
 	if preset.replaygain.is_some() && root_module.tools.rsgain.is_none() {
 		return Err(LoadError::MissingRsgainForReplayGain {
-			root_module_dir: source_dir.to_path_buf(),
 			preset_name: preset_name.to_string(),
 		}
 		.into());
@@ -214,30 +209,21 @@ pub enum LoadError {
 	#[error("Could not load or create new build index for output directory {output_dir:?}")]
 	LoadIndex { output_dir: PathBuf },
 
-	#[error("Could not load root module {root_module_dir:?}")]
-	LoadRoot { root_module_dir: PathBuf },
+	#[error("Could not load root module")]
+	LoadRoot,
 
-	#[error("Root module {root_module_dir:?} does not define a preset named {preset_name:?}")]
-	UndefinedPreset {
-		root_module_dir: PathBuf,
-		preset_name: String,
-	},
+	#[error("Root module does not define a preset named {preset_name:?}")]
+	UndefinedPreset { preset_name: String },
 
 	#[error(
-		"Root module {root_module_dir:?} defines transcode options for selected preset {preset_name:?} but no ffmpeg command is supplied"
+		"Root module defines transcode options for selected preset {preset_name:?} but no ffmpeg command is supplied"
 	)]
-	MissingFfmpegForTranscode {
-		root_module_dir: PathBuf,
-		preset_name: String,
-	},
+	MissingFfmpegForTranscode { preset_name: String },
 
 	#[error(
-		"Root module {root_module_dir:?} defines ReplayGain options for selected preset {preset_name:?} but no rsgain command is supplied"
+		"Root module defines ReplayGain options for selected preset {preset_name:?} but no rsgain command is supplied"
 	)]
-	MissingRsgainForReplayGain {
-		root_module_dir: PathBuf,
-		preset_name: String,
-	},
+	MissingRsgainForReplayGain { preset_name: String },
 
 	#[error("Could not load module {module_dir:?}")]
 	LoadModule { module_dir: PathBuf },
