@@ -24,8 +24,8 @@ pub struct Unit {
 }
 
 impl Unit {
-	pub fn compute_build_hash(&self, preset: &Preset) -> Result<String, UnitError> {
-		let error = || UnitError::ComputeBuildHash {
+	pub fn compute_fingerprint(&self, preset: &Preset) -> Result<String, UnitError> {
+		let error = || UnitError::ComputeFingerprint {
 			leaf_module_dir: self.leaf_module_dir.to_path_buf(),
 		};
 
@@ -39,6 +39,6 @@ impl Unit {
 
 #[derive(Debug, Error)]
 pub enum UnitError {
-	#[error("Could not generate build hash for unit of leaf module {leaf_module_dir:?}")]
-	ComputeBuildHash { leaf_module_dir: PathBuf },
+	#[error("Could not compute fingerprint of leaf module {leaf_module_dir:?}")]
+	ComputeFingerprint { leaf_module_dir: PathBuf },
 }
