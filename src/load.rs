@@ -128,9 +128,9 @@ pub fn recurse_modules(
 			for child_module_dir in &child_module_dirs {
 				let child_module_dir = module_dir.join(child_module_dir);
 				if let Err(e) = recurse_modules(
-					&source_dir,
+					source_dir,
 					&child_module_dir,
-					&tools,
+					tools,
 					&metadata,
 					discs,
 					failed_module_dirs,
