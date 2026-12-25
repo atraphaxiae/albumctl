@@ -11,7 +11,7 @@ use crate::{
 	result::Result,
 };
 
-pub fn build(source_dir: &Path, preset_name: &str, output_dir: &Path) -> Result<(), BuildError> {
+pub fn build(source_dir: &Path, output_dir: &Path, preset_name: &str) -> Result<(), BuildError> {
 	let error = || BuildError {
 		source_dir: source_dir.to_path_buf(),
 	};

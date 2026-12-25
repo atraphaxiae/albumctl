@@ -17,10 +17,10 @@ pub enum Command {
 	Build {
 		source_dir: PathBuf,
 
-		#[arg(short, long = "preset")]
-		preset_name: String,
-
 		#[arg(short, long)]
 		output_dir: PathBuf,
+
+		#[arg(short, long = "preset")]
+		preset_name: String,
 	},
 }

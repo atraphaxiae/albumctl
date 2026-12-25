@@ -19,7 +19,7 @@ pub fn run() -> Result<(), RunError> {
 			source_dir,
 			preset_name,
 			output_dir,
-		} => build(&source_dir, &preset_name, &output_dir).change_context(RunError)?,
+		} => build(&source_dir, &output_dir, &preset_name).change_context(RunError)?,
 	}
 
 	Ok(())
