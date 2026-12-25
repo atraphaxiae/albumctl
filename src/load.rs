@@ -13,7 +13,7 @@ use thiserror::Error;
 use crate::{
 	incremental::Index,
 	manifest::load_manifest,
-	module::{Contents, Disc, Metadata, Module, Preset, RootModule, Tools},
+	module::{Contents, Disc, Metadata, Module, Options, Preset, RootModule, Tools},
 	result::Result,
 	source::SourceFile,
 	unit::Unit,
@@ -85,6 +85,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	}
 
 	Ok(LoadUnitsOutcome {
+		options: root_module.options,
 		tools: root_module.tools,
 		preset,
 		failed_module_dirs,
@@ -94,6 +95,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 
 #[derive(Debug)]
 pub struct LoadUnitsOutcome {
+	pub options: Options,
 	pub tools: Tools,
 	pub preset: Preset,
 	pub failed_module_dirs: Vec<PathBuf>,

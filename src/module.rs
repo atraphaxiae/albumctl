@@ -13,6 +13,8 @@ use crate::{replaygain::ReplayGain, source::SourceFile, transcode::Transcode};
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RootModule {
+	pub options: Options,
+
 	#[serde(default)]
 	pub tools: Tools,
 	pub presets: HashMap<String, Preset>,
@@ -26,6 +28,19 @@ pub struct RootModule {
 #[serde(deny_unknown_fields)]
 pub struct RootContents {
 	pub modules: Vec<PathBuf>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Options {
+	pub source_file_fingerprint_mode: SourceFileFingerprintMode,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum SourceFileFingerprintMode {
+	MtimeSize,
+	Content,
 }
 
 #[derive(Debug, Deserialize)]
