@@ -192,14 +192,7 @@ pub fn recurse_modules(
 				source_files,
 			};
 
-			let mut hasher = Hasher::new();
-			hasher.update(&to_vec(&(&loaded_unit, preset)).change_context_lazy(|| {
-				LoadError::ComputeFingerprint {
-					leaf_module_dir: module_dir.to_path_buf(),
-				}
-			})?);
-
-			let fingerprint = hasher.finalize().to_string();
+			let fingerprint = compute_fingerprint(preset, &loaded_unit)?;
 			loaded_units.insert(fingerprint, loaded_unit);
 		}
 	}
@@ -257,6 +250,18 @@ pub fn check_child_modules(
 	}
 
 	Ok(())
+}
+
+pub fn compute_fingerprint(preset: &Preset, unit: &Unit) -> Result<String, LoadError> {
+	let error = || LoadError::ComputeFingerprint {
+		leaf_module_dir: unit.leaf_module_dir.clone(),
+	};
+
+	let mut hasher = Hasher::new();
+	hasher.update(&to_vec(preset).change_context_lazy(error)?);
+	hasher.update(&to_vec(unit).change_context_lazy(error)?);
+
+	Ok(hasher.finalize().to_string())
 }
 
 #[derive(Debug, Error)]
