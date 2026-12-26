@@ -43,41 +43,47 @@ pub fn load_index(output_dir: &Path) -> Result<Option<Index>, LoadError> {
 }
 
 pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
-	let mut root_module = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
+	let RootModule {
+		options,
+		tools,
+		mut presets,
+		metadata: root_metadata,
+		contents: root_contents,
+	} = load_manifest::<RootModule>(&source_dir.join("albumctl.toml"))
 		.change_context_lazy(|| LoadError::LoadRoot)?;
 
-	let Some(preset) = root_module.presets.remove(preset_name) else {
+	let Some(preset) = presets.remove(preset_name) else {
 		return Err(LoadError::UndefinedPreset {
 			preset_name: preset_name.to_string(),
 		}
 		.into());
 	};
 
-	if preset.transcode.is_some() && root_module.tools.ffmpeg.is_none() {
+	if preset.transcode.is_some() && tools.ffmpeg.is_none() {
 		return Err(LoadError::MissingFfmpegForTranscode {
 			preset_name: preset_name.to_string(),
 		}
 		.into());
 	}
 
-	if preset.replaygain.is_some() && root_module.tools.rsgain.is_none() {
+	if preset.replaygain.is_some() && tools.rsgain.is_none() {
 		return Err(LoadError::MissingRsgainForReplayGain {
 			preset_name: preset_name.to_string(),
 		}
 		.into());
 	}
 
-	check_child_modules(None, &root_module.contents.modules)?;
+	check_child_modules(None, &root_contents.modules)?;
 
 	let mut failed_module_dirs = Vec::new();
 	let mut loaded_units = HashMap::new();
-	for child_module_dir in &root_module.contents.modules {
+	for child_module_dir in &root_contents.modules {
 		if let Err(e) = recurse_modules(
 			source_dir,
 			child_module_dir,
-			&root_module.tools,
+			&tools,
 			&preset,
-			&root_module.metadata,
+			&root_metadata,
 			None,
 			&mut failed_module_dirs,
 			&mut loaded_units,
@@ -88,8 +94,8 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	}
 
 	Ok(LoadUnitsOutcome {
-		options: root_module.options,
-		tools: root_module.tools,
+		options,
+		tools,
 		preset,
 		failed_module_dirs,
 		loaded_units,
