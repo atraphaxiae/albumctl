@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use std::{
-	collections::HashSet,
+	collections::{HashMap, HashSet},
 	fs::create_dir_all,
 	path::{Component, Path, PathBuf},
 };
 
+use blake3::Hasher;
 use error_stack::ResultExt;
+use rmp_serde::to_vec;
 use thiserror::Error;
 
 use crate::{
@@ -68,12 +70,13 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	check_child_modules(None, &root_module.contents.modules)?;
 
 	let mut failed_module_dirs = Vec::new();
-	let mut loaded_units = Vec::new();
+	let mut loaded_units = HashMap::new();
 	for child_module_dir in &root_module.contents.modules {
 		if let Err(e) = recurse_modules(
 			source_dir,
 			child_module_dir,
 			&root_module.tools,
+			&preset,
 			&root_module.metadata,
 			None,
 			&mut failed_module_dirs,
@@ -99,17 +102,18 @@ pub struct LoadUnitsOutcome {
 	pub tools: Tools,
 	pub preset: Preset,
 	pub failed_module_dirs: Vec<PathBuf>,
-	pub loaded_units: Vec<Unit>,
+	pub loaded_units: HashMap<String, Unit>,
 }
 
 pub fn recurse_modules(
 	source_dir: &Path,
 	module_dir: &Path,
 	tools: &Tools,
+	preset: &Preset,
 	parent_metadata: &Metadata,
 	parent_discs: Option<&[Disc]>,
 	failed_module_dirs: &mut Vec<PathBuf>,
-	loaded_units: &mut Vec<Unit>,
+	loaded_units: &mut HashMap<String, Unit>,
 ) -> Result<(), LoadError> {
 	let module = load_manifest::<Module>(&source_dir.join(module_dir).join("module.toml"))
 		.change_context_lazy(|| LoadError::LoadModule {
@@ -133,6 +137,7 @@ pub fn recurse_modules(
 					source_dir,
 					&child_module_dir,
 					tools,
+					preset,
 					&metadata,
 					discs,
 					failed_module_dirs,
@@ -174,12 +179,24 @@ pub fn recurse_modules(
 				}
 			}
 
-			loaded_units.push(Unit {
+			let loaded_unit = Unit {
 				leaf_module_dir: module_dir.to_path_buf(),
 				effective_metadata: metadata,
 				effective_discs: discs.to_vec(),
 				source_files,
-			});
+			};
+
+			let compute_fingerprint_error = || LoadError::ComputeFingerprint {
+				leaf_module_dir: module_dir.to_path_buf(),
+			};
+
+			let mut hasher = Hasher::new();
+			hasher.update(&to_vec(&loaded_unit).change_context_lazy(compute_fingerprint_error)?);
+			hasher.update(&to_vec(preset).change_context_lazy(compute_fingerprint_error)?);
+
+			let fingerprint = hasher.finalize().to_string();
+
+			loaded_units.insert(fingerprint, loaded_unit);
 		}
 	}
 
@@ -285,6 +302,9 @@ pub enum LoadError {
 		module_dir: PathBuf,
 		input_file: PathBuf,
 	},
+
+	#[error("Could not compute fingerprint of leaf module {leaf_module_dir:?}")]
+	ComputeFingerprint { leaf_module_dir: PathBuf },
 
 	#[error("Root module contains an invalid child module path {child_module_dir:?}")]
 	InvalidRootChildModulePath { child_module_dir: PathBuf },
