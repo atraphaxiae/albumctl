@@ -186,16 +186,14 @@ pub fn recurse_modules(
 				source_files,
 			};
 
-			let compute_fingerprint_error = || LoadError::ComputeFingerprint {
-				leaf_module_dir: module_dir.to_path_buf(),
-			};
-
 			let mut hasher = Hasher::new();
-			hasher.update(&to_vec(&loaded_unit).change_context_lazy(compute_fingerprint_error)?);
-			hasher.update(&to_vec(preset).change_context_lazy(compute_fingerprint_error)?);
+			hasher.update(&to_vec(&(&loaded_unit, preset)).change_context_lazy(|| {
+				LoadError::ComputeFingerprint {
+					leaf_module_dir: module_dir.to_path_buf(),
+				}
+			})?);
 
 			let fingerprint = hasher.finalize().to_string();
-
 			loaded_units.insert(fingerprint, loaded_unit);
 		}
 	}
