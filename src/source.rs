@@ -4,6 +4,7 @@
 use std::{num::NonZeroUsize, path::PathBuf, time::Duration};
 
 use serde::{Deserialize, Serialize};
+use url::Url;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -11,6 +12,10 @@ pub enum SourceFile {
 	Copy {
 		input_file: PathBuf,
 		output_file: Option<PathBuf>,
+	},
+	Download {
+		url: Url,
+		output_file: PathBuf,
 	},
 	Single {
 		input_file: PathBuf,
