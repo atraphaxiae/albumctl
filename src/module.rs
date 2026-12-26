@@ -13,7 +13,7 @@ use crate::{replaygain::ReplayGain, source::SourceFile, transcode::Transcode};
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RootModule {
-	pub options: Options,
+	pub settings: Settings,
 
 	#[serde(default)]
 	pub tools: Tools,
@@ -32,7 +32,7 @@ pub struct RootContents {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Options {
+pub struct Settings {
 	pub source_file_fingerprint_mode: SourceFileFingerprintMode,
 }
 

@@ -15,7 +15,7 @@ use thiserror::Error;
 use crate::{
 	incremental::Index,
 	manifest::load_manifest,
-	module::{Contents, Disc, Metadata, Module, Options, Preset, RootModule, Tools},
+	module::{Contents, Disc, Metadata, Module, Settings, Preset, RootModule, Tools},
 	result::Result,
 	source::SourceFile,
 	unit::Unit,
@@ -44,7 +44,7 @@ pub fn load_index(output_dir: &Path) -> Result<Option<Index>, LoadError> {
 
 pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutcome, LoadError> {
 	let RootModule {
-		options,
+		settings,
 		tools,
 		mut presets,
 		metadata: root_metadata,
@@ -94,7 +94,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	}
 
 	Ok(LoadUnitsOutcome {
-		options,
+		settings,
 		tools,
 		preset,
 		failed_module_dirs,
@@ -104,7 +104,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 
 #[derive(Debug)]
 pub struct LoadUnitsOutcome {
-	pub options: Options,
+	pub settings: Settings,
 	pub tools: Tools,
 	pub preset: Preset,
 	pub failed_module_dirs: Vec<PathBuf>,
@@ -279,12 +279,12 @@ pub enum LoadError {
 	UndefinedPreset { preset_name: String },
 
 	#[error(
-		"Root module defines transcode options for selected preset {preset_name:?} but no ffmpeg command is supplied"
+		"Root module defines transcode settings for selected preset {preset_name:?} but no ffmpeg command is supplied"
 	)]
 	MissingFfmpegForTranscode { preset_name: String },
 
 	#[error(
-		"Root module defines ReplayGain options for selected preset {preset_name:?} but no rsgain command is supplied"
+		"Root module defines ReplayGain settings for selected preset {preset_name:?} but no rsgain command is supplied"
 	)]
 	MissingRsgainForReplayGain { preset_name: String },
 

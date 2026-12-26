@@ -19,7 +19,7 @@ pub fn build(source_dir: &Path, output_dir: &Path, preset_name: &str) -> Result<
 	let previous_index = load_index(output_dir).change_context_lazy(error)?;
 
 	let LoadUnitsOutcome {
-		options,
+		settings,
 		tools,
 		preset,
 		failed_module_dirs,
