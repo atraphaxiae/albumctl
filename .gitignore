@@ -1,7 +1,6 @@
 *
 
 !/.gitignore
-!/CONTEXT.md
 !/LICENSE
 !/README.md
 
@@ -11,19 +10,3 @@
 
 !/src/
 !/src/main.rs
-!/src/cli.rs
-!/src/filesystem.rs
-!/src/manifest.rs
-!/src/module.rs
-!/src/result.rs
-!/src/run.rs
-
-!/src/build.rs
-!/src/build/
-!/src/build/clean.rs
-!/src/build/convert.rs
-!/src/build/load.rs
-!/src/build/replaygain.rs
-!/src/build/skip.rs
-!/src/build/summary.rs
-!/src/build/unit.rs
