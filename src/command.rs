@@ -3,16 +3,24 @@
 
 use std::path::PathBuf;
 
+use error_stack::ResultExt;
 use thiserror::Error;
 
-use crate::result::Result;
+use crate::{prepare::create_output_dir, result::Result};
 
 pub fn build(
 	source_dir: PathBuf,
 	output_dir: PathBuf,
 	preset_name: String,
 ) -> Result<(), CommandError> {
+	let error = || CommandError::Build {
+		source_dir: source_dir.clone(),
+		output_dir: output_dir.clone(),
+		preset_name: preset_name.clone(),
+	};
+
 	// 1. Create the output directory and load the previous build index
+	create_output_dir(&output_dir).change_context_lazy(error)?;
 
 	// 2. Load all units of the source library, get the selected preset, validate against tools
 
@@ -60,9 +68,21 @@ pub fn check(
 
 #[derive(Debug, Error)]
 pub enum CommandError {
-	#[error("Failed to build source music library {source_dir:?}")]
-	Build { source_dir: PathBuf },
+	#[error(
+		"Failed to build source music library {source_dir:?} using preset {preset_name:?} into output directory {output_dir:?}"
+	)]
+	Build {
+		source_dir: PathBuf,
+		output_dir: PathBuf,
+		preset_name: String,
+	},
 
-	#[error("Failed to check source music library {source_dir:?}")]
-	Check { source_dir: PathBuf },
+	#[error(
+		"Failed to check source music library {source_dir:?} using preset {preset_name:?} into output directory {output_dir:?}"
+	)]
+	Check {
+		source_dir: PathBuf,
+		output_dir: PathBuf,
+		preset_name: String,
+	},
 }
