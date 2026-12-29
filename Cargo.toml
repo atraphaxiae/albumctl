@@ -7,3 +7,7 @@ description = "Build system for music libraries"
 repository = "https://github.com/atraphaxiae/albumctl"
 readme = "./README.md"
 license = "MPL-2.0"
+
+[dependencies]
+error-stack = "0.8.0"
+thiserror = "2.0.27"
