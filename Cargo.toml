@@ -16,3 +16,4 @@ ordered-float = { version = "5.5.1", features = ["serde"] }
 serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.27"
 toml = { version = "1.2.3", features = ["serde"] }
+url = { version = "2.5.9", features = ["serde"] }
