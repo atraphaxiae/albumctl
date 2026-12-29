@@ -8,6 +8,7 @@ version = "0.5.0"
 dependencies = [
  "clap",
  "error-stack",
+ "nonempty-collections",
  "ordered-float",
  "serde",
  "thiserror",
@@ -165,6 +166,15 @@ name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+
+[[package]]
+name = "nonempty-collections"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13a571cdad743dddbe802d9d50e3154b922dbc2fe1ca9a6f77e2a29ed0ecbb42"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "num-traits"
