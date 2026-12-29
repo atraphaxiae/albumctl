@@ -15,6 +15,7 @@ use crate::{
 
 mod cli;
 mod command;
+mod manifest;
 mod prepare;
 mod result;
 
