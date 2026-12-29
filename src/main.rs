@@ -15,6 +15,7 @@ use crate::{
 
 mod cli;
 mod command;
+mod prepare;
 mod result;
 
 fn main() -> ExitCode {

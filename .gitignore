@@ -12,4 +12,5 @@
 !/src/main.rs
 !/src/cli.rs
 !/src/command.rs
+!/src/prepare.rs
 !/src/result.rs
