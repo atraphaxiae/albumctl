@@ -18,4 +18,10 @@ pub enum Command {
 		output_dir: PathBuf,
 		preset_name: String,
 	},
+
+	Check {
+		source_dir: PathBuf,
+		output_dir: PathBuf,
+		preset_name: String,
+	},
 }
