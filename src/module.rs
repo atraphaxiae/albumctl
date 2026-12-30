@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use std::{
-	collections::{BTreeMap, HashMap}, num::{NonZeroU32, NonZeroUsize}, path::PathBuf, time::Duration,
+	collections::{BTreeMap, HashMap},
+	num::{NonZeroU32, NonZeroUsize},
+	path::PathBuf,
+	time::Duration,
 };
 
 use ordered_float::NotNan;
@@ -60,7 +63,7 @@ pub enum ClipMode {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RootContents {
-	pub modules: Vec<String>,
+	pub modules: Vec<PathBuf>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
