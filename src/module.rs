@@ -30,14 +30,14 @@ pub struct Tools {
 	pub sacd_extract: Option<PathBuf>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Preset {
 	pub transcode: Option<Transcode>,
 	pub replaygain: Option<ReplayGain>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Transcode {
 	pub target_format: String,
@@ -45,7 +45,7 @@ pub struct Transcode {
 	pub sample_format: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayGain {
 	pub album_gain: bool,
@@ -53,7 +53,7 @@ pub struct ReplayGain {
 	pub clip_mode: ClipMode,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ClipMode {
 	Never,
