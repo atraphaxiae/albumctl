@@ -11,7 +11,7 @@ use crate::module::Preset;
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Index {
 	pub preset: Preset,
-	pub outputs: HashMap<Hash, Item>,
+	pub items: HashMap<Hash, Item>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

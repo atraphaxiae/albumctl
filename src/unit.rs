@@ -8,6 +8,6 @@ use crate::module::{Disc, Metadata};
 #[derive(Debug, Serialize)]
 pub struct Unit {
 	pub leaf_module_dir: String,
-	pub metadata: Metadata,
-	pub discs: Vec<Disc>,
+	pub effective_metadata: Metadata,
+	pub effective_discs: Vec<Disc>,
 }
