@@ -12,6 +12,7 @@
 !/src/main.rs
 !/src/cli.rs
 !/src/command.rs
+!/src/index.rs
 !/src/manifest.rs
 !/src/module.rs
 !/src/prepare.rs
