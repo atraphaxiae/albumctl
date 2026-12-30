@@ -70,6 +70,7 @@ pub struct RootContents {
 pub struct Module {
 	pub metadata: Metadata,
 	pub discs: Option<Vec<Disc>>,
+	pub contents: Contents,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
