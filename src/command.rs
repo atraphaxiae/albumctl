@@ -7,7 +7,7 @@ use error_stack::ResultExt;
 use thiserror::Error;
 
 use crate::{
-	prepare::{create_output_dir, load_index},
+	prepare::{LoadUnitsOutcome, create_output_dir, load_index, load_units},
 	result::Result,
 };
 
@@ -24,9 +24,15 @@ pub fn build(
 
 	// 1. Create the output directory and load the previous build index
 	create_output_dir(&output_dir).change_context_lazy(error)?;
-	load_index(&output_dir).change_context_lazy(error)?;
+	let previous_index = load_index(&output_dir).change_context_lazy(error)?;
 
 	// 2. Load all units of the source library, get the selected preset, validate against tools
+	let LoadUnitsOutcome {
+		tools,
+		preset,
+		loaded_units,
+		failed_module_dirs,
+	} = load_units(&source_dir, &preset_name).change_context_lazy(error)?;
 
 	// 3. Check if tracklists and source files match
 
@@ -59,7 +65,19 @@ pub fn check(
 	output_dir: PathBuf,
 	preset_name: String,
 ) -> Result<(), CommandError> {
+	let error = || CommandError::Check {
+		source_dir: source_dir.to_path_buf(),
+		output_dir: output_dir.to_path_buf(),
+		preset_name: preset_name.to_string(),
+	};
+
 	// 1. Load all units of the source library, get the selected preset, validate against tools
+	let LoadUnitsOutcome {
+		tools,
+		preset,
+		loaded_units,
+		failed_module_dirs,
+	} = load_units(&source_dir, &preset_name).change_context_lazy(error)?;
 
 	// 2. Check if tracklists and source files match
 
