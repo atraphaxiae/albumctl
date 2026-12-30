@@ -6,7 +6,10 @@ use std::path::PathBuf;
 use error_stack::ResultExt;
 use thiserror::Error;
 
-use crate::{prepare::create_output_dir, result::Result};
+use crate::{
+	prepare::{create_output_dir, load_index},
+	result::Result,
+};
 
 pub fn build(
 	source_dir: PathBuf,
@@ -21,6 +24,7 @@ pub fn build(
 
 	// 1. Create the output directory and load the previous build index
 	create_output_dir(&output_dir).change_context_lazy(error)?;
+	load_index(&output_dir).change_context_lazy(error)?;
 
 	// 2. Load all units of the source library, get the selected preset, validate against tools
 
