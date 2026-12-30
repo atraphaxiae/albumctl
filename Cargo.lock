@@ -9,7 +9,6 @@ dependencies = [
  "blake3",
  "clap",
  "error-stack",
- "nonempty-collections",
  "ordered-float",
  "serde",
  "thiserror",
@@ -364,15 +363,6 @@ name = "litemap"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
-
-[[package]]
-name = "nonempty-collections"
-version = "1.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13a571cdad743dddbe802d9d50e3154b922dbc2fe1ca9a6f77e2a29ed0ecbb42"
-dependencies = [
- "serde",
-]
 
 [[package]]
 name = "num-traits"

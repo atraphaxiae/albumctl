@@ -2,13 +2,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use std::{
-	collections::BTreeMap,
-	num::{NonZeroU32, NonZeroUsize},
-	path::PathBuf,
-	time::Duration,
+	collections::{BTreeMap, HashMap}, num::{NonZeroU32, NonZeroUsize}, path::PathBuf, time::Duration,
 };
 
-use nonempty_collections::{NEMap, NEVec};
 use ordered_float::NotNan;
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -17,7 +13,7 @@ use url::Url;
 #[serde(deny_unknown_fields)]
 pub struct RootModule {
 	pub tools: Tools,
-	pub presets: NEMap<String, Preset>,
+	pub presets: HashMap<String, Preset>,
 	pub metadata: Metadata,
 	pub contents: RootContents,
 }
@@ -64,7 +60,7 @@ pub enum ClipMode {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RootContents {
-	pub modules: NEVec<String>,
+	pub modules: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -99,8 +95,8 @@ pub enum Value {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Contents {
-	Modules(NEVec<PathBuf>),
-	SourceFiles(NEVec<SourceFile>),
+	Modules(Vec<PathBuf>),
+	SourceFiles(Vec<SourceFile>),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -121,12 +117,12 @@ pub enum SourceFile {
 	},
 	Split {
 		input_file: PathBuf,
-		tracks: NEVec<SplitTrack>,
+		tracks: Vec<SplitTrack>,
 	},
 	Sacd {
 		input_file: PathBuf,
 		area: SacdArea,
-		tracks: NEVec<SacdTrack>,
+		tracks: Vec<SacdTrack>,
 	},
 }
 
