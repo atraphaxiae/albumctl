@@ -173,6 +173,7 @@ fn recurse_modules(
 				leaf_module_dir: module_dir.to_path_buf(),
 				effective_metadata: metadata,
 				effective_discs: discs.to_vec(),
+				source_files,
 			});
 		}
 	}
