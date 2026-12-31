@@ -267,7 +267,7 @@ pub enum PrepareError {
 	LoadModule { module_dir: PathBuf },
 
 	#[error(
-		"Leaf module declares source files but no tracklist was found in it or any of its ancestors"
+		"Leaf module {leaf_module_dir:?} declares source files but no tracklist was found in it or any of its ancestors"
 	)]
 	NoEffectiveTracklist { leaf_module_dir: PathBuf },
 
