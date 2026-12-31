@@ -95,7 +95,7 @@ pub fn load_units(source_dir: &Path, preset_name: &str) -> Result<LoadUnitsOutco
 	})
 }
 
-pub fn recurse_modules(
+fn recurse_modules(
 	source_dir: &Path,
 	module_dir: &Path,
 	tools: &Tools,
@@ -180,7 +180,7 @@ pub fn recurse_modules(
 	Ok(())
 }
 
-pub fn check_child_module_dirs(
+fn check_child_module_dirs(
 	module_dir: Option<&Path>,
 	child_module_dirs: &[PathBuf],
 ) -> Result<(), PrepareError> {
