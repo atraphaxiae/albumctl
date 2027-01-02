@@ -43,9 +43,8 @@ fn run() -> Result<(), RunError> {
 
 		Command::Check {
 			source_dir,
-			output_dir,
 			preset_name,
-		} => check(source_dir, output_dir, preset_name).change_context(RunError)?,
+		} => check(source_dir, preset_name).change_context(RunError)?,
 	}
 
 	Ok(())

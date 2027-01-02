@@ -62,12 +62,10 @@ pub fn build(
 
 pub fn check(
 	source_dir: PathBuf,
-	output_dir: PathBuf,
 	preset_name: String,
 ) -> Result<(), CommandError> {
 	let error = || CommandError::Check {
 		source_dir: source_dir.to_path_buf(),
-		output_dir: output_dir.to_path_buf(),
 		preset_name: preset_name.to_string(),
 	};
 
@@ -100,11 +98,10 @@ pub enum CommandError {
 	},
 
 	#[error(
-		"Failed to check source music library {source_dir:?} using preset {preset_name:?} into output directory {output_dir:?}"
+		"Failed to check source music library {source_dir:?} using preset {preset_name:?}"
 	)]
 	Check {
 		source_dir: PathBuf,
-		output_dir: PathBuf,
 		preset_name: String,
 	},
 }

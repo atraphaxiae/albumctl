@@ -21,7 +21,6 @@ pub enum Command {
 
 	Check {
 		source_dir: PathBuf,
-		output_dir: PathBuf,
 		preset_name: String,
 	},
 }
