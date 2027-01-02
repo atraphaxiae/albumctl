@@ -44,8 +44,7 @@ pub fn build(
 
 	// 7. Mark all units whose fingerprint match an index item as "skip"
 
-	// 8. Mark all index items whose leaf module is under/exactly a module which failed to load as
-	//    "ignore when cleaning"
+	// 8. Show a build plan, prompt on whether to continue or not. Write to the index file.
 
 	// 9. Clean the output directory
 
